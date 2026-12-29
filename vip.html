@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Signal Desk</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --buy: #10b981;
+      --sell: #ef4444;
+      --accent: #3b82f6;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; padding: 14px;
+      background: var(--bg); color: var(--text);
+    }
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .header h1 { font-size: 16px; margin: 0; }
+    .badge {
+      font-size: 12px; padding: 4px 10px; border-radius: 999px;
+      background: #0ea5e922; color: #38bdf8; border: 1px solid #0ea5e955;
+    }
+    .badge.expired {
+      background: #ef444422; color: #f87171; border-color: #ef444455;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-top {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px;
+    }
+    .pair { font-size: 17px; font-weight: 700; letter-spacing: 0.5px; }
+    .side {
+      font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 6px;
+    }
+    .side.BUY { background: #10b98122; color: var(--buy); }
+    .side.SELL { background: #ef444422; color: var(--sell); }
+    .status {
+      font-size: 12px; color: var(--warn); background: #f59e0b1a;
+      padding: 3px 8px; border-radius: 6px;
+    }
+    .grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 6px; text-align: center; margin-bottom: 10px;
+    }
+    .cell {
+      background: #0f172a; border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 4px;
+    }
+    .cell span { display: block; font-size: 10px; color: var(--muted); }
+    .cell strong { font-size: 13px; }
+    .chart {
+      width: 100%; border-radius: 10px; border: 1px solid var(--border);
+      margin-bottom: 10px; display: block;
+    }
+    .updates {
+      background: #0f172a; border-right: 3px solid var(--accent);
+      padding: 8px 10px; border-radius: 6px;
+      font-size: 12px; color: #cbd5e1; line-height: 1.6;
+    }
+    .locked-content { filter: blur(6px); user-select: none; pointer-events: none; }
+    .lock-overlay {
+      position: absolute; inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 16px;
+    }
+    .btn {
+      margin-top: 10px; background: var(--accent); color: #fff;
+      border: none; padding: 10px 18px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <h1>سیگنال‌های تحلیلی</h1>
+      <div id="userStatusText" style="font-size:12px;color:#94a3b8;margin-top:3px;">در حال بررسی حساب...</div>
+    </div>
+    <div id="tierBadge" class="badge">Free</div>
+  </div>
+
+  <div id="signalsList"></div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    // --- تنظیمات نمونه (در قدم بعد به گوگل شیت وصل می‌شود) ---
+    const user = {
+      telegram_id: tg?.initDataUnsafe?.user?.id || "guest",
+      viewed_count: 10,     // برای تست قفل: عدد را بین 0 تا 10 عوض کن
+      tier: "free",         // "free" یا "vip"
+      expire_date: "2027-01-27"
+    };
+
+    const signals = [
+      {
+        id: "SIG-001", pair: "XAUUSD", side: "BUY",
+        entry: "2640", sl: "2625", tp1: "2655", tp2: "2675",
+        status: "TP1 تاچ شد ✅",
+        updates: "14:30 - تارگت اول تاچ شد، معامله ریسک‌فری شود.",
+        chart_url: ""
+      },
+      {
+        id: "SIG-002", pair: "EURUSD", side: "SELL",
+        entry: "1.1250", sl: "1.1290", tp1: "1.1190", tp2: "1.1140",
+        status: "Active",
+        updates: "11:15 - سیگنال فعال شد.",
+        chart_url: ""
+      }
+    ];
+
+    // --- بررسی وضعیت اشتراک و سقف 10 سیگنال رایگان ---
+    const today = new Date().toISOString().slice(0, 10);
+    const isVipActive = user.tier === "vip" && today <= user.expire_date;
+    const isVipExpired = user.tier === "vip" && today > user.expire_date;
+    const isFreeLimitReached = user.tier === "free" && user.viewed_count >= 10;
+    const isLocked = isVipExpired || isFreeLimitReached;
+
+    const badge = document.getElementById("tierBadge");
+    const statusText = document.getElementById("userStatusText");
+
+    if (isVipActive) {
+      badge.textContent = "VIP";
+      statusText.textContent = `اعتبار اشتراک تا: ${user.expire_date}`;
+    } else if (isVipExpired) {
+      badge.textContent = "منقضی شده";
+      badge.classList.add("expired");
+      statusText.textContent = `اشتراک شما در ${user.expire_date} به پایان رسید.`;
+    } else {
+      badge.textContent = `رایگان (${user.viewed_count}/10)`;
+      statusText.textContent = isFreeLimitReached
+        ? "سهمیه ۱۰ سیگنال رایگان شما تمام شده است."
+        : `${10 - user.viewed_count} سیگنال رایگان باقی مانده`;
+    }
+
+    const list = document.getElementById("signalsList");
+    signals.forEach((s, index) => {
+      const cardLocked = isLocked && index === 0; // برای نمونه اولین کارت را قفل نشان می‌دهد
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="${cardLocked ? 'locked-content' : ''}">
+          <div class="card-top">
+            <div>
+              <span class="pair">${s.pair}</span>
+              <span class="side ${s.side}">${s.side}</span>
+            </div>
+            <span class="status">${s.status}</span>
+          </div>
+          <div class="grid">
+            <div class="cell"><span>ورود</span><strong>${s.entry}</strong></div>
+            <div class="cell"><span>حد ضرر</span><strong>${s.sl}</strong></div>
+            <div class="cell"><span>TP1</span><strong>${s.tp1}</strong></div>
+            <div class="cell"><span>TP2</span><strong>${s.tp2}</strong></div>
+          </div>
+          ${s.chart_url ? `<img class="chart" src="${s.chart_url}" alt="chart">` : ''}
+          <div class="updates"><strong>آپدیت:</strong> ${s.updates}</div>
+        </div>
+        ${cardLocked ? `
+          <div class="lock-overlay">
+            <div>${isVipExpired ? 'اشتراک ۱ ماهه شما منقضی شده است' : 'برای دیدن سیگنال‌های جدید اشتراک ۱ ماهه تهیه کنید'}</div>
+            <button class="btn" onclick="alert('لینک یا آی‌دی خرید اشتراک اینجا قرار می‌گیرد')">خرید / تمدید اشتراک ۱ ماهه</button>
+          </div>
+        ` : ''}
+      `;
+      list.appendChild(card);
+    });
+  </script>
+</body>
+</html>
