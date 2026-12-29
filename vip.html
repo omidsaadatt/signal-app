@@ -7,223 +7,126 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --buy: #10b981;
-      --sell: #ef4444;
-      --accent: #3b82f6;
-      --warn: #f59e0b;
+      --bg: #0f172a; --card: #1e293b; --border: #334155;
+      --text: #f8fafc; --muted: #94a3b8; --buy: #10b981;
+      --sell: #ef4444; --accent: #3b82f6; --warn: #f59e0b;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0; padding: 14px;
-      background: var(--bg); color: var(--text);
-    }
+    body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); }
     .header {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
     .header h1 { font-size: 16px; margin: 0; }
     .badge {
       font-size: 12px; padding: 4px 10px; border-radius: 999px;
-      background: #0ea5e922; color: #38bdf8; border: 1px solid #0ea5e955;
-      white-space: nowrap;
+      background: #10b98122; color: #34d399; border: 1px solid #10b98155; white-space: nowrap;
     }
-    .badge.vip {
-      background: #10b98122; color: #34d399; border-color: #10b98155;
-    }
-    .badge.expired {
-      background: #ef444422; color: #f87171; border-color: #ef444455;
-    }
+    .badge.err { background: #ef444422; color: #f87171; border-color: #ef444455; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-      position: relative;
-      overflow: hidden;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin-bottom: 12px;
     }
-    .card-top {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 10px;
-    }
-    .pair { font-size: 17px; font-weight: 700; letter-spacing: 0.5px; }
-    .side {
-      font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 6px;
-      margin-right: 6px;
-    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .pair { font-size: 17px; font-weight: 700; }
+    .side { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 6px; margin-right: 6px; }
     .side.BUY { background: #10b98122; color: var(--buy); }
     .side.SELL { background: #ef444422; color: var(--sell); }
-    .status {
-      font-size: 12px; color: var(--warn); background: #f59e0b1a;
-      padding: 3px 8px; border-radius: 6px;
-    }
-    .grid {
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      gap: 6px; text-align: center; margin-bottom: 10px;
-    }
-    .cell {
-      background: #0f172a; border: 1px solid var(--border);
-      border-radius: 8px; padding: 6px 4px;
-    }
+    .status { font-size: 12px; color: var(--warn); background: #f59e0b1a; padding: 3px 8px; border-radius: 6px; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; margin-bottom: 10px; }
+    .cell { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 6px 4px; }
     .cell span { display: block; font-size: 10px; color: var(--muted); }
     .cell strong { font-size: 13px; }
-    .chart {
-      width: 100%; border-radius: 10px; border: 1px solid var(--border);
-      margin-bottom: 10px; display: block; max-height: 240px; object-fit: cover;
-    }
-    .updates {
-      background: #0f172a; border-right: 3px solid var(--accent);
-      padding: 8px 10px; border-radius: 6px;
-      font-size: 12px; color: #cbd5e1; line-height: 1.6;
-    }
-    .locked-content { filter: blur(6px); user-select: none; pointer-events: none; }
-    .lock-overlay {
-      position: absolute; inset: 0;
-      background: rgba(15, 23, 42, 0.78);
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      text-align: center; padding: 16px;
-    }
-    .btn {
-      margin-top: 10px; background: var(--accent); color: #fff;
-      border: none; padding: 10px 18px; border-radius: 10px;
-      font-size: 13px; font-weight: 600; cursor: pointer;
-      text-decoration: none;
-    }
-    .empty {
-      text-align: center; color: var(--muted); padding: 28px 12px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-    }
+    .chart { width: 100%; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 10px; max-height: 240px; object-fit: cover; }
+    .updates { background: #0f172a; border-right: 3px solid var(--accent); padding: 8px 10px; border-radius: 6px; font-size: 12px; color: #cbd5e1; line-height: 1.6; }
+    .empty { text-align: center; color: var(--muted); padding: 28px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
   </style>
 </head>
 <body>
-
   <div class="header">
     <div>
       <h1>سیگنال‌های تحلیلی</h1>
-      <div id="userStatusText" style="font-size:12px;color:#94a3b8;margin-top:3px;">در حال اتصال به دیتابیس...</div>
+      <div id="userStatusText" style="font-size:12px;color:#94a3b8;margin-top:3px;">در حال اتصال...</div>
     </div>
     <div id="tierBadge" class="badge">Loading</div>
   </div>
-
   <div id="signalsList"></div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzHdP91Mtc5qYAHouKh6ZZP_40IaTomwFXsjjzj4TjuK572rPhfPeX2J0b0IGTRqZdC/exec";
-    const SUPPORT_BOT_URL = "https://t.me/Goldentrend3_bot";
-    const FREE_LIMIT = 10;
     const ADMIN_IDS = ["8095798721"];
 
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    const telegramId = String(tg?.initDataUnsafe?.user?.id || "guest").trim();
+    const telegramId = String(tg?.initDataUnsafe?.user?.id || "8095798721").trim();
     const badge = document.getElementById("tierBadge");
     const statusText = document.getElementById("userStatusText");
     const list = document.getElementById("signalsList");
 
-    function openPurchase() {
-      const msg = encodeURIComponent(`سلام، درخواست اشتراک ۱ ماهه VIP دارم. ID: ${telegramId}`);
-      const url = `${SUPPORT_BOT_URL}?text=${msg}`;
-      if (tg?.openTelegramLink) {
-        tg.openTelegramLink(SUPPORT_BOT_URL);
-      } else {
-        window.open(url, "_blank");
-      }
+    function loadViaScript(url) {
+      return new Promise((resolve, reject) => {
+        const cb = "cb_" + Date.now();
+        const s = document.createElement("script");
+        const t = setTimeout(() => { cleanup(); reject(new Error("Timeout")); }, 12000);
+        function cleanup() { clearTimeout(t); delete window[cb]; s.remove(); }
+        window[cb] = (d) => { cleanup(); resolve(d); };
+        s.src = `${url}&callback=${cb}`;
+        s.onerror = () => { cleanup(); reject(new Error("Network error")); };
+        document.body.appendChild(s);
+      });
     }
 
     async function init() {
+      const url = `${API_URL}?telegram_id=${encodeURIComponent(telegramId)}&_=${Date.now()}`;
       try {
-        const res = await fetch(`${API_URL}?telegram_id=${encodeURIComponent(telegramId)}&track_view=1`);
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "API error");
-
-        const user = data.user || {};
-        const signals = Array.isArray(data.signals) ? data.signals : [];
-
-        const today = new Date().toISOString().slice(0, 10);
-        const tier = String(user.tier || "free").toLowerCase();
-        const expireDate = String(user.expire_date || "").trim();
-        const viewedCount = Number(user.viewed_count || 0);
-
-        const isAdmin = ADMIN_IDS.includes(telegramId) || Boolean(user.is_admin);
-        const isVipActive = isAdmin || (tier === "vip" && (!expireDate || today <= expireDate));
-        const isVipExpired = !isAdmin && tier === "vip" && expireDate && today > expireDate;
-
-        badge.classList.remove("vip", "expired");
-        if (isAdmin) {
-          badge.textContent = "مدیر (دائمی)";
-          badge.classList.add("vip");
-          statusText.textContent = "دسترسی نامحدود بدون انقضا";
-        } else if (isVipActive) {
-          badge.textContent = "VIP";
-          badge.classList.add("vip");
-          statusText.textContent = expireDate ? `اعتبار اشتراک تا: ${expireDate}` : "اشتراک VIP فعال";
-        } else if (isVipExpired) {
-          badge.textContent = "منقضی شده";
-          badge.classList.add("expired");
-          statusText.textContent = `اشتراک شما در ${expireDate} به پایان رسید.`;
-        } else {
-          badge.textContent = `رایگان (${Math.min(viewedCount, FREE_LIMIT)}/${FREE_LIMIT})`;
-          statusText.textContent = viewedCount >= FREE_LIMIT
-            ? "سهمیه ۱۰ سیگنال رایگان شما تمام شده است."
-            : `${Math.max(0, FREE_LIMIT - viewedCount)} سیگنال رایگان باقی مانده`;
+        let data;
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          data = await res.json();
+        } catch (_) {
+          data = await loadViaScript(url);
         }
 
+        if (!data || !data.ok) throw new Error(data?.error || "API error");
+
+        const isAdmin = ADMIN_IDS.includes(telegramId) || Boolean(data.user?.is_admin);
+        badge.classList.remove("err");
+        badge.textContent = isAdmin ? "مدیر (دائمی)" : "VIP";
+        statusText.textContent = isAdmin ? "دسترسی نامحدود بدون انقضا" : "اشتراک فعال";
+
+        const signals = Array.isArray(data.signals) ? data.signals : [];
         list.innerHTML = "";
         if (!signals.length) {
           list.innerHTML = `<div class="empty">هنوز سیگنالی در شیت ثبت نشده است.</div>`;
           return;
         }
 
-        signals.forEach((s, index) => {
-          const cardLocked = !isVipActive && (isVipExpired || index >= FREE_LIMIT || (viewedCount >= FREE_LIMIT && index > 0));
-          const sideClass = String(s.side || "").toUpperCase() === "SELL" ? "SELL" : "BUY";
-
+        signals.forEach((s) => {
+          const side = String(s.side || "").toUpperCase() === "SELL" ? "SELL" : "BUY";
           const card = document.createElement("div");
           card.className = "card";
           card.innerHTML = `
-            <div class="${cardLocked ? 'locked-content' : ''}">
-              <div class="card-top">
-                <div>
-                  <span class="pair">${s.pair || "-"}</span>
-                  <span class="side ${sideClass}">${sideClass}</span>
-                </div>
-                <span class="status">${s.status || "Active"}</span>
-              </div>
-              <div class="grid">
-                <div class="cell"><span>ورود</span><strong>${s.entry || "-"}</strong></div>
-                <div class="cell"><span>حد ضرر</span><strong>${s.sl || "-"}</strong></div>
-                <div class="cell"><span>TP1</span><strong>${s.tp1 || "-"}</strong></div>
-                <div class="cell"><span>TP2</span><strong>${s.tp2 || "-"}</strong></div>
-              </div>
-              ${s.chart_url ? `<img class="chart" src="${s.chart_url}" alt="chart">` : ''}
-              <div class="updates"><strong>آپدیت:</strong> ${s.updates || "بدون آپدیت"}</div>
+            <div class="card-top">
+              <div><span class="pair">${s.pair || "-"}</span><span class="side ${side}">${side}</span></div>
+              <span class="status">${s.status || "Active"}</span>
             </div>
-            ${cardLocked ? `
-              <div class="lock-overlay">
-                <div>${isVipExpired ? 'اشتراک ۱ ماهه شما منقضی شده است' : 'برای دیدن این سیگنال اشتراک ۱ ماهه تهیه کنید'}</div>
-                <button class="btn" onclick="openPurchase()">خرید / تمدید اشتراک ۱ ماهه</button>
-              </div>
-            ` : ''}
+            <div class="grid">
+              <div class="cell"><span>ورود</span><strong>${s.entry || "-"}</strong></div>
+              <div class="cell"><span>حد ضرر</span><strong>${s.sl || "-"}</strong></div>
+              <div class="cell"><span>TP1</span><strong>${s.tp1 || "-"}</strong></div>
+              <div class="cell"><span>TP2</span><strong>${s.tp2 || "-"}</strong></div>
+            </div>
+            ${s.chart_url ? `<img class="chart" src="${s.chart_url}" alt="chart">` : ""}
+            <div class="updates"><strong>آپدیت:</strong> ${s.updates || "بدون آپدیت"}</div>
           `;
           list.appendChild(card);
         });
       } catch (err) {
         badge.textContent = "خطا";
-        badge.classList.add("expired");
-        statusText.textContent = "خطا در دریافت اطلاعات از گوگل شیت";
-        list.innerHTML = `<div class="empty">اتصال برقرار نشد: ${err.message}</div>`;
+        badge.classList.add("err");
+        statusText.textContent = "خطا در اتصال";
+        list.innerHTML = `<div class="empty">${err.message}</div>`;
       }
     }
 
