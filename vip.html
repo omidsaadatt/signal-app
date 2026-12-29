@@ -122,11 +122,12 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbzHdP91Mtc5qYAHouKh6ZZP_40IaTomwFXsjjzj4TjuK572rPhfPeX2J0b0IGTRqZdC/exec";
     const SUPPORT_BOT_URL = "https://t.me/Goldentrend3_bot";
     const FREE_LIMIT = 10;
+    const ADMIN_IDS = ["8095798721"];
 
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    const telegramId = tg?.initDataUnsafe?.user?.id || "guest";
+    const telegramId = String(tg?.initDataUnsafe?.user?.id || "guest").trim();
     const badge = document.getElementById("tierBadge");
     const statusText = document.getElementById("userStatusText");
     const list = document.getElementById("signalsList");
@@ -151,15 +152,20 @@
         const signals = Array.isArray(data.signals) ? data.signals : [];
 
         const today = new Date().toISOString().slice(0, 10);
-        const tier = (user.tier || "free").toLowerCase();
-        const expireDate = user.expire_date || "";
+        const tier = String(user.tier || "free").toLowerCase();
+        const expireDate = String(user.expire_date || "").trim();
         const viewedCount = Number(user.viewed_count || 0);
 
-        const isVipActive = tier === "vip" && (!expireDate || today <= expireDate);
-        const isVipExpired = tier === "vip" && expireDate && today > expireDate;
+        const isAdmin = ADMIN_IDS.includes(telegramId) || Boolean(user.is_admin);
+        const isVipActive = isAdmin || (tier === "vip" && (!expireDate || today <= expireDate));
+        const isVipExpired = !isAdmin && tier === "vip" && expireDate && today > expireDate;
 
         badge.classList.remove("vip", "expired");
-        if (isVipActive) {
+        if (isAdmin) {
+          badge.textContent = "مدیر (دائمی)";
+          badge.classList.add("vip");
+          statusText.textContent = "دسترسی نامحدود بدون انقضا";
+        } else if (isVipActive) {
           badge.textContent = "VIP";
           badge.classList.add("vip");
           statusText.textContent = expireDate ? `اعتبار اشتراک تا: ${expireDate}` : "اشتراک VIP فعال";
@@ -182,7 +188,7 @@
 
         signals.forEach((s, index) => {
           const cardLocked = !isVipActive && (isVipExpired || index >= FREE_LIMIT || (viewedCount >= FREE_LIMIT && index > 0));
-          const sideClass = (s.side || "").toUpperCase() === "SELL" ? "SELL" : "BUY";
+          const sideClass = String(s.side || "").toUpperCase() === "SELL" ? "SELL" : "BUY";
 
           const card = document.createElement("div");
           card.className = "card";
